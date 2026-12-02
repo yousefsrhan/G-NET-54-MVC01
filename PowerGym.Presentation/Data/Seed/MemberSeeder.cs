@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PowerGym.Presentation.Models;
+using PowerGym.Presentation.Data.Models;
 
 namespace PowerGym.Presentation.Data.Seed;
 

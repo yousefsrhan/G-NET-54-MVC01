@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PowerGym.Presentation.Models;
-using PowerGym.Presentation.Models.Enums;
+using PowerGym.Presentation.Data.Models;
+using PowerGym.Presentation.Data.Models.Enums;
 
 namespace PowerGym.Presentation.Data.Seed;
 

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace PowerGym.Presentation.Models;
+namespace PowerGym.Presentation.Data.Models;
 
 public class Member
 {
