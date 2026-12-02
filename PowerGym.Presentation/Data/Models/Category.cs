@@ -1,6 +1,6 @@
 ﻿using static System.Collections.Specialized.BitVector32;
 
-namespace PowerGym.Presentation.Models;
+namespace PowerGym.Presentation.Data.Models;
 
 public class Category
 {

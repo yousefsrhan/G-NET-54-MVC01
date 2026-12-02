@@ -1,4 +1,4 @@
-﻿namespace PowerGym.Presentation.Models;
+﻿namespace PowerGym.Presentation.Data.Models;
 
 public class Plan 
 {

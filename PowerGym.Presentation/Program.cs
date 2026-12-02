@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PowerGym.Presentation.Data;
+using PowerGym.Presentation.Data.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-
+// till we learn Dependency Injection , we will use scope
+var scope = app.Services.CreateScope();
+var dbContext = scope.ServiceProvider.GetRequiredService<PowerGymDbContext>();
+await DatabaseSeeder.SeedAsync(dbContext);
 app.Run();

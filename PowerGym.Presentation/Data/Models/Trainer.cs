@@ -1,6 +1,6 @@
-﻿using PowerGym.Presentation.Models.Enums;
+﻿using PowerGym.Presentation.Data.Models.Enums;
 
-namespace PowerGym.Presentation.Models;
+namespace PowerGym.Presentation.Data.Models;
 
 public class Trainer
 {

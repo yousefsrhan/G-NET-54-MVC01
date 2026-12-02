@@ -1,4 +1,4 @@
-﻿namespace PowerGym.Presentation.Models.Enums;
+﻿namespace PowerGym.Presentation.Data.Models.Enums;
 
 public enum Specialty
 {
