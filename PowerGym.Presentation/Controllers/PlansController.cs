@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PowerGym.Presentation.Data;
+using PowerGym.DataAccess.Data;
+namespace PowerGym.Presentation.Controllers;
 
 public class PlansController(PowerGymDbContext context) : Controller
 {

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using PowerGym.Presentation.Data;
-using PowerGym.Presentation.Data.Seed;
+using PowerGym.DataAccess.Data;
+using PowerGym.DataAccess.Data.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
