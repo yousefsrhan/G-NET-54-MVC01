@@ -1,4 +1,4 @@
-@model PlanDetailsViewModel
+@model Plan
 
 @{
     ViewData["Title"] = $"{Model.Name} Details";
@@ -137,7 +137,7 @@
                         <i class="bi bi-pencil"></i>Edit plan
                     </a>
 
-                    <form asp-controller="Plans" asp-action="Activate" asp-route-id="@Model.Id" method="post"
+                    <form asp-controller="Plans" asp-action="ToggleStatus" asp-route-id="@Model.Id" method="post"
                           data-confirm="@(Model.IsActive ? "Deactivate this plan?" : null)">
                         @if (Model.IsActive)
                         {
