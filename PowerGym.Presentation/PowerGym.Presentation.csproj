@@ -8,10 +8,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PowerGym.Business\PowerGym.Business.csproj" />
-    <ProjectReference Include="..\PowerGym.Data\PowerGym.DataAccess.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Tooling only: lets `dotnet ef` use this project as the startup project. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
