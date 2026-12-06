@@ -71,7 +71,12 @@
                         </li>
                     </ul>
 
-                    @* Logout will be enabled in Phase 6 when Identity is introduced. *@
+                    <form asp-action="Logout" asp-controller="Account" method="post" class="nav-logout d-flex my-2 my-lg-0 ms-lg-2">
+                        <button type="submit" class="btn-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </nav>
