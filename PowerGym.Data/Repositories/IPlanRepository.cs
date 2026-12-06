@@ -1,16 +1,12 @@
-﻿using PowerGym.DataAccess.Entities;
-
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Microsoft.EntityFrameworkCore;
 namespace PowerGym.DataAccess.Repositories;
 
 public interface IPlanRepository
 {
-    Task<IReadOnlyList<Plan>> GetAllAsync(CancellationToken cancellationToken = default);
+    // for CRUD operations on Plan entity
+    // notice whether it returns list (IEnumerable )or single entity ( first or default)
 
-    Task<Plan?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-
-    Task<bool> HasActiveMembershipsAsync(int planId, CancellationToken cancellationToken = default);
-
-    void Update(Plan plan);
-
-    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
