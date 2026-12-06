@@ -24,6 +24,7 @@ public class HealthRecordConfiguration : IEntityTypeConfiguration<HealthRecord>
                .HasMaxLength(5);
 
         builder.Property(hr => hr.Notes)
+               .HasColumnType("nvarchar")
                .HasMaxLength(500);
 
         builder.Property(hr => hr.CreatedAt)
@@ -31,5 +32,12 @@ public class HealthRecordConfiguration : IEntityTypeConfiguration<HealthRecord>
                .HasDefaultValueSql("GETDATE()");
 
         builder.Property(hr => hr.UpdatedAt);
+
+        builder.ToTable(tb =>
+        {
+            tb.HasCheckConstraint(
+                "CK_HealthRecords_BloodType",
+                "BloodType IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')");
+        });
     }
 }

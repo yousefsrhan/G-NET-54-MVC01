@@ -12,6 +12,7 @@ public class SessionConfiguration : IEntityTypeConfiguration<Session>
 
         builder.Property(s => s.Description)
                .IsRequired()
+               .HasColumnType("nvarchar")
                .HasMaxLength(500);
 
         builder.Property(s => s.Capacity)
@@ -29,11 +30,12 @@ public class SessionConfiguration : IEntityTypeConfiguration<Session>
 
         builder.Property(s => s.UpdatedAt);
 
-        // Check Constraints على مستوى SQL Server
+        builder.HasIndex(s => s.StartDate);
+
         builder.ToTable(tb =>
         {
-            tb.HasCheckConstraint("SessionCapacityCheck", "Capacity BETWEEN 1 AND 25");
-            tb.HasCheckConstraint("SessionEndDateCheck", "EndDate > StartDate");
+            tb.HasCheckConstraint("CK_Sessions_Capacity", "Capacity BETWEEN 1 AND 25");
+            tb.HasCheckConstraint("CK_Sessions_EndDate", "EndDate > StartDate");
         });
 
         // 1 : Many Relationships

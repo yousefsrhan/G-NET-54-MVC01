@@ -12,8 +12,8 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(c => c.Name)
                .IsRequired()
-               .HasColumnType("varchar")
-               .HasMaxLength(50);
+               .HasColumnType("nvarchar")
+               .HasMaxLength(20);
 
         builder.HasIndex(c => c.Name).IsUnique();
 

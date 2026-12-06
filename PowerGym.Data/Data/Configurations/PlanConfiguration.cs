@@ -12,11 +12,12 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
 
         builder.Property(p => p.Name)
                .IsRequired()
-               .HasColumnType("varchar")
+               .HasColumnType("nvarchar")
                .HasMaxLength(50);
 
         builder.Property(p => p.Description)
                .IsRequired()
+               .HasColumnType("nvarchar")
                .HasMaxLength(200);
 
         builder.Property(p => p.DurationDays)
@@ -27,7 +28,8 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
                .HasPrecision(10, 2);
 
         builder.Property(p => p.IsActive)
-               .IsRequired();
+               .IsRequired()
+               .HasDefaultValue(true);
 
         builder.Property(p => p.CreatedAt)
                .IsRequired()
@@ -37,7 +39,7 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
 
         builder.ToTable(tb =>
         {
-            tb.HasCheckConstraint("PlanDurationCheck", "DurationDays BETWEEN 1 AND 365");
+            tb.HasCheckConstraint("CK_Plans_DurationDays", "DurationDays BETWEEN 1 AND 365");
         });
     }
 }

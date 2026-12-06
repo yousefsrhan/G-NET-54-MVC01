@@ -12,7 +12,7 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
 
         builder.Property(t => t.Name)
                .IsRequired()
-               .HasColumnType("varchar")
+               .HasColumnType("nvarchar")
                .HasMaxLength(50);
 
         builder.Property(t => t.Email)
@@ -36,6 +36,7 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
         builder.Property(t => t.Specialty)
                .IsRequired()
                .HasConversion<string>()
+               .HasColumnType("varchar")
                .HasMaxLength(30);
 
         builder.Property(t => t.HireDate)
@@ -48,7 +49,7 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
 
         builder.Property(t => t.UpdatedAt);
 
-        // Owned Entity
+        // Owned Entity: Address
         builder.OwnsOne(t => t.Address, addressBuilder =>
         {
             addressBuilder.Property(a => a.BuildingNumber)
@@ -57,15 +58,22 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
 
             addressBuilder.Property(a => a.Street)
                           .HasColumnName("Street")
-                          .HasColumnType("varchar")
-                          .HasMaxLength(100)
+                          .HasColumnType("nvarchar")
+                          .HasMaxLength(30)
                           .IsRequired();
 
             addressBuilder.Property(a => a.City)
                           .HasColumnName("City")
-                          .HasColumnType("varchar")
-                          .HasMaxLength(50)
+                          .HasColumnType("nvarchar")
+                          .HasMaxLength(30)
                           .IsRequired();
+        });
+
+        builder.ToTable(tb =>
+        {
+            tb.HasCheckConstraint(
+                "CK_Trainers_EgyptianPhone",
+                "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
         });
     }
 }

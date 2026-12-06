@@ -23,6 +23,13 @@ public class MembershipConfiguration : IEntityTypeConfiguration<Membership>
 
         builder.Property(ms => ms.UpdatedAt);
 
+        builder.HasIndex(ms => new { ms.MemberId, ms.EndDate });
+
+        builder.ToTable(tb =>
+        {
+            tb.HasCheckConstraint("CK_Memberships_EndDate", "EndDate > StartDate");
+        });
+
         builder.HasOne(ms => ms.Member)
                .WithMany(m => m.Memberships)
                .HasForeignKey(ms => ms.MemberId)

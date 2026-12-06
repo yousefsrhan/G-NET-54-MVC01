@@ -12,7 +12,7 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
 
         builder.Property(m => m.Name)
                .IsRequired()
-               .HasColumnType("varchar")
+               .HasColumnType("nvarchar")
                .HasMaxLength(50);
 
         builder.Property(m => m.Email)
@@ -34,7 +34,7 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
                .HasMaxLength(10);
 
         builder.Property(m => m.Photo)
-               .IsRequired()
+               .HasColumnType("nvarchar")
                .HasMaxLength(255);
 
         builder.Property(m => m.JoinDate)
@@ -56,14 +56,14 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
 
             addressBuilder.Property(a => a.Street)
                           .HasColumnName("Street")
-                          .HasColumnType("varchar")
-                          .HasMaxLength(100)
+                          .HasColumnType("nvarchar")
+                          .HasMaxLength(30)
                           .IsRequired();
 
             addressBuilder.Property(a => a.City)
                           .HasColumnName("City")
-                          .HasColumnType("varchar")
-                          .HasMaxLength(50)
+                          .HasColumnType("nvarchar")
+                          .HasMaxLength(30)
                           .IsRequired();
         });
 
@@ -72,5 +72,12 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
                .WithOne(hr => hr.Member)
                .HasForeignKey<HealthRecord>(hr => hr.Id)
                .OnDelete(DeleteBehavior.Cascade);
+
+        builder.ToTable(tb =>
+        {
+            tb.HasCheckConstraint(
+                "CK_Members_EgyptianPhone",
+                "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+        });
     }
 }

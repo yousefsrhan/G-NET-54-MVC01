@@ -8,7 +8,7 @@ public class MemberSessionConfiguration : IEntityTypeConfiguration<MemberSession
 {
     public void Configure(EntityTypeBuilder<MemberSession> builder)
     {
-        // Composite PK يمنع العضو يحجز نفس الحصة مرتين
+        // Composite PK prevents the same member from booking the same session twice
         builder.HasKey(ms => new { ms.MemberId, ms.SessionId });
 
         builder.Property(ms => ms.BookingDate)
@@ -24,6 +24,8 @@ public class MemberSessionConfiguration : IEntityTypeConfiguration<MemberSession
                .HasDefaultValueSql("GETDATE()");
 
         builder.Property(ms => ms.UpdatedAt);
+
+        builder.HasIndex(ms => ms.SessionId);
 
         builder.HasOne(ms => ms.Member)
                .WithMany(m => m.MemberSessions)
