@@ -1,12 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using PowerGym.DataAccess.Data;
 using PowerGym.DataAccess.Data.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Connection string 'Default' was not found.");
-
-PowerGymDbContextFactory.Initialize(connectionString);
+builder.Services.AddDbContext<PowerGymDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -28,11 +27,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-// Until we introduce Dependency Injection, the context is built manually.
-using (var context = PowerGymDbContextFactory.Create())
-{
-    await DatabaseSeeder.SeedAsync(context);
-}
-
+// till we learn Dependency Injection , we will use scope
+var scope = app.Services.CreateScope();
+var dbContext = scope.ServiceProvider.GetRequiredService<PowerGymDbContext>();
+await DatabaseSeeder.SeedAsync(dbContext);
 app.Run();
