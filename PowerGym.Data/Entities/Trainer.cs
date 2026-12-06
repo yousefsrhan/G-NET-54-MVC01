@@ -2,9 +2,8 @@
 
 namespace PowerGym.DataAccess.Entities;
 
-public class Trainer
+public class Trainer : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string Phone { get; set; } = null!;
@@ -13,8 +12,6 @@ public class Trainer
     public Address Address { get; set; } = null!;
     public Specialty Specialty { get; set; }
     public DateTime HireDate { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
 
     public ICollection<Session> Sessions { get; set; } = [];
 }

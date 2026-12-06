@@ -30,6 +30,6 @@ public class HealthRecordConfiguration : IEntityTypeConfiguration<HealthRecord>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(hr => hr.LastUpdatedAt);
+        builder.Property(hr => hr.UpdatedAt);
     }
 }

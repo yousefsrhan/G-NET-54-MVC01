@@ -27,7 +27,7 @@ public class SessionConfiguration : IEntityTypeConfiguration<Session>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(s => s.LastUpdatedAt);
+        builder.Property(s => s.UpdatedAt);
 
         // Check Constraints على مستوى SQL Server
         builder.ToTable(tb =>

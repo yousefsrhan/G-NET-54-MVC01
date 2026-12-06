@@ -46,7 +46,7 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(t => t.LastUpdatedAt);
+        builder.Property(t => t.UpdatedAt);
 
         // Owned Entity
         builder.OwnsOne(t => t.Address, addressBuilder =>

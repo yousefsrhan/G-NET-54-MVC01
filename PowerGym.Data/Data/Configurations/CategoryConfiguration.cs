@@ -21,6 +21,6 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(c => c.LastUpdatedAt);
+        builder.Property(c => c.UpdatedAt);
     }
 }

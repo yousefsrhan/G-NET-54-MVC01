@@ -1,14 +1,11 @@
 ﻿namespace PowerGym.DataAccess.Entities;
 
-public class Session
+public class Session : BaseEntity
 {
-    public int Id { get; set; }
     public string Description { get; set; } = null!;
     public int Capacity { get; set; }
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
 
     // Foreign Keys
     public int CategoryId { get; set; }

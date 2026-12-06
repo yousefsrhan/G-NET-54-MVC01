@@ -23,7 +23,7 @@ public class MemberSessionConfiguration : IEntityTypeConfiguration<MemberSession
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(ms => ms.LastUpdatedAt);
+        builder.Property(ms => ms.UpdatedAt);
 
         builder.HasOne(ms => ms.Member)
                .WithMany(m => m.MemberSessions)

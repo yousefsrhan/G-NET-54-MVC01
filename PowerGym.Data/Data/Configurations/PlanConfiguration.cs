@@ -33,7 +33,7 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(p => p.LastUpdatedAt);
+        builder.Property(p => p.UpdatedAt);
 
         builder.ToTable(tb =>
         {

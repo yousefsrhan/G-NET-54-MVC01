@@ -1,12 +1,9 @@
 ﻿namespace PowerGym.DataAccess.Entities;
 
-public class Membership
+public class Membership : BaseEntity
 {
-    public int Id { get; set; }
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
 
     // Foreign Keys
     public int MemberId { get; set; }

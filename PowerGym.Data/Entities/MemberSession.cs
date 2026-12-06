@@ -1,11 +1,11 @@
 ﻿namespace PowerGym.DataAccess.Entities;
 
-public class MemberSession
+public class MemberSession : IAuditable
 {
     public DateTime BookingDate { get; set; }
     public bool IsAttended { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 
     // Composite PK (MemberId + SessionId)
     public int MemberId { get; set; }

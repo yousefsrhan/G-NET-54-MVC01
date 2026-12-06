@@ -1,8 +1,7 @@
 ﻿namespace PowerGym.DataAccess.Entities;
 
-public class Member
+public class Member : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string Phone { get; set; } = null!;
@@ -11,8 +10,6 @@ public class Member
     public string Photo { get; set; } = null!;
     public DateTime JoinDate { get; set; }
     public Address Address { get; set; } = null!;
-    public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
 
     // Navigation Properties
     public HealthRecord HealthRecord { get; set; } = null!;

@@ -1,14 +1,11 @@
 ﻿namespace PowerGym.DataAccess.Entities;
 
-public class HealthRecord
+public class HealthRecord : BaseEntity
 {
-    public int Id { get; set; }
     public decimal Height { get; set; }
     public decimal Weight { get; set; }
     public string BloodType { get; set; } = null!;
     public string? Notes { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? LastUpdatedAt { get; set; }
 
     // Navigation Property
     public Member Member { get; set; } = null!;

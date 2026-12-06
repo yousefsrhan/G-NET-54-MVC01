@@ -45,7 +45,7 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
                .IsRequired()
                .HasDefaultValueSql("GETDATE()");
 
-        builder.Property(m => m.LastUpdatedAt);
+        builder.Property(m => m.UpdatedAt);
 
         // Owned Entity: Address
         builder.OwnsOne(m => m.Address, addressBuilder =>
