@@ -1,10 +1,25 @@
-﻿<!DOCTYPE html>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "nav-link is-active"
+            : "nav-link";
+
+    string? NavCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
+}
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" />
+    <meta name="theme-color" content="#0A0E1A" />
+    <meta name="description" content="PowerGym — training programs, coaches and membership plans." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400..800&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
@@ -15,15 +30,16 @@
     <!-- ^ Our main css file -->
     <link rel="stylesheet" href="~/css/style.css" />
     <title>Power fitness | @ViewData["Title"]</title>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 
-<body>
+<body class="app">
     <header>
         <!-- ^ navbar -->
-        <nav class="navbar navbar-expand-lg bg-white my-3">
+        <nav class="navbar navbar-expand-lg navbar-gym sticky-top">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/logo.jpg" alt="" />
+                <a class="navbar-brand brand-mark" asp-controller="Home" asp-action="Index" aria-label="PowerGym home">
+                    <img src="~/images/logo.jpg" alt="PowerGym logo" />
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,43 +47,42 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link active px-3 py-2 mx-2 fw-bolder fs-5" aria-current="page" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="@NavClass("Home")" aria-current="@NavCurrent("Home")" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" href="#">Members</a>
+                            <a class="nav-link" href="#">Members</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" href="#">Trainers</a>
+                            <a class="nav-link" href="#">Trainers</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" href="#">Sessions</a>
+                            <a class="nav-link" href="#">Sessions</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Plans" asp-action="Index">Plans</a>
+                            <a class="@NavClass("Plans")" aria-current="@NavCurrent("Plans")" asp-controller="Plans" asp-action="Index">Plans</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" href="#">Memberships</a>
+                            <a class="nav-link" href="#">Memberships</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5" href="#">Sessions Schedule</a>
-                        </li>
-                        <li class="nav-item">
-                            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
-                                <button type="submit"
-                                        class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                                    Logout
-                                </button>
-                            </form>
+                            <a class="nav-link" href="#">Sessions Schedule</a>
                         </li>
                     </ul>
+
+                    <form asp-action="Logout" asp-controller="Account" method="post" class="nav-logout d-flex my-2 my-lg-0 ms-lg-2">
+                        <button type="submit" class="btn-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container app-main">
         <main role="main" class="pb-3">
             <partial name="_AlertBox" />
             @RenderBody()
