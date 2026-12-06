@@ -1,28 +1,49 @@
 # PowerGym
 
-ASP.NET Core MVC gym management application. Phase 1 covers the foundation and the Plans module.
+ASP.NET Core MVC gym management application. This branch contains the Phase 1
+foundation plus the read-only Plans screens.
 
-## Solution structure
+## Architecture
+
+Three tiers, referenced in one direction only:
+
+```
+PowerGym.Presentation  ->  PowerGym.Business  ->  PowerGym.Data (PowerGym.DataAccess.csproj)
+```
 
 | Project | Purpose |
 |---|---|
-| `PowerGym.Presentation` | MVC controllers, Razor views, static assets |
-| `PowerGym.Business` | Business layer (starts in later phases) |
-| `PowerGym.Data` (`PowerGym.DataAccess.csproj`) | EF Core entities, configurations, context, repositories, seeders, migrations |
+| `PowerGym.Presentation` | MVC controllers, Razor views and static assets |
+| `PowerGym.Business` | Business layer (implemented in later phases) |
+| `PowerGym.Data` | EF Core entities, configurations, `DbContext`, seeders and migrations |
+
+`PowerGym.Presentation` has **no direct project reference to `PowerGym.Data`**.
+In this phase it still uses `PowerGymDbContext` and the entity types, which .NET
+makes visible transitively through `PowerGym.Business`. Once the business layer
+grows services and abstractions, those DataAccess types will move behind it.
 
 ## Requirements
 
 - .NET 10 SDK
 - SQL Server (local default instance)
-- EF Core CLI, restored as a local tool
+- `dotnet-ef` as a local tool (already pinned in `.config/dotnet-tools.json`)
 
 ## Configuration
 
-Connection string `Default` in `PowerGym.Presentation/appsettings.json`:
+The connection string lives in `PowerGym.Presentation/appsettings.json`:
 
 ```json
-"Server=.; Database=PowerGymDb; Trusted_Connection=true; TrustServerCertificate=true"
+"ConnectionStrings": {
+  "Default": "Server=.; Database=PowerGymDb; Trusted_Connection=true; TrustServerCertificate=true"
+}
 ```
+
+`Program.cs` registers the context with `AddDbContext` and injects it into
+controllers. There is no custom context factory and no extra IoC setup.
+
+> `Microsoft.EntityFrameworkCore.Design` in the Presentation project is tooling
+> only. It lets `dotnet ef` use the web project as the startup project and is not
+> an application dependency.
 
 ## First run
 
@@ -32,11 +53,12 @@ dotnet ef database update --project PowerGym.Data/PowerGym.DataAccess.csproj --s
 dotnet run --project PowerGym.Presentation
 ```
 
-Seeding runs automatically at startup and is idempotent. It creates categories, plans, trainers, members, health records, and memberships.
+The database is seeded automatically at startup. Seeding is idempotent and
+creates categories, plans, trainers, members, health records and memberships.
 
 ## Database reset
 
-The database holds demo data only. To rebuild it from the current model:
+The database only contains demo data. To rebuild it from the current model:
 
 ```powershell
 dotnet ef database drop --force --project PowerGym.Data/PowerGym.DataAccess.csproj --startup-project PowerGym.Presentation/PowerGym.Presentation.csproj
@@ -44,18 +66,25 @@ dotnet ef database update --project PowerGym.Data/PowerGym.DataAccess.csproj --s
 dotnet run --project PowerGym.Presentation
 ```
 
-## Phase 1 scope
+The single migration is `20261206044131_InitialCreate`.
 
-- Minimal `BaseEntity` (`Id`, `CreatedAt`, `UpdatedAt`) and `IAuditable`; audit timestamps are stamped on save.
-- EF Core configurations aligned with the gym specification (lengths, uniqueness, precision, check constraints, indexes).
-- Manual `PowerGymDbContextFactory` (no dependency injection yet) plus a design-time factory for migrations.
-- Non-generic `IPlanRepository` / `PlanRepository`.
-- Plans module: list, details, edit (GET/POST with validation), activate/deactivate.
-- Deactivation is blocked while a plan has active memberships; edits remain allowed.
-- Clean `InitialCreate` migration and demo seed data.
+## What works
 
-## Known limitations (later phases)
+- `/` — home page
+- `/Plans` — list of plans
+- `/Plans/Details/{id}` — plan details, including `CreatedAt` / `UpdatedAt`
 
-- No authentication or authorization; the Logout button is hidden until Identity is introduced.
-- Members, trainers, sessions, memberships, and bookings modules are not implemented yet.
-- No dependency injection container, services layer, unit of work, or generic repositories.
+Audit timestamps come from `BaseEntity` (`Id`, `CreatedAt`, `UpdatedAt`) and are
+stamped by the context on save. The live database schema already uses
+`UpdatedAt`, so keep that name.
+
+## Not implemented yet
+
+- `IPlanRepository` is an empty placeholder for you to implement.
+- The Edit plan screen and the Activate/Deactivate action are not implemented.
+- Logout is a placeholder (`AccountController` does not exist).
+- Members, trainers, sessions, memberships and bookings have no UI yet.
+
+Clicking the Edit, Activate/Deactivate or Logout buttons will not find an action,
+so those requests return an error status. The read-only pages above load
+normally.
