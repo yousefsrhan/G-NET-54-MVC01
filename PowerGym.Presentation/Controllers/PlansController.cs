@@ -1,22 +1,31 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PowerGym.DataAccess.Data;
+using PowerGym.DataAccess.Repositories;
+
 namespace PowerGym.Presentation.Controllers;
 
-public class PlansController(PowerGymDbContext context) : Controller
+public class PlansController : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var plans = await context.Plans.ToListAsync();
+        using var context = PowerGymDbContextFactory.Create();
+        IPlanRepository repository = new PlanRepository(context);
+
+        var plans = await repository.GetAllAsync();
         return View(plans);
     }
-     public async Task<IActionResult> Details(int id)
+
+    public async Task<IActionResult> Details(int id)
     {
-        var plan = await context.Plans.FirstOrDefaultAsync(p => p.Id == id);
-        if (plan == null)
+        using var context = PowerGymDbContextFactory.Create();
+        IPlanRepository repository = new PlanRepository(context);
+
+        var plan = await repository.GetByIdAsync(id);
+        if (plan is null)
         {
             return NotFound();
         }
+
         return View(plan);
     }
 }
