@@ -6,13 +6,14 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PowerGym.DataAccess.Data;
+
 #nullable disable
 
 namespace PowerGym.DataAccess.Migrations
 {
     [DbContext(typeof(PowerGymDbContext))]
-    [Migration("20261202090713_InitialGymCreate")]
-    partial class InitialGymCreate
+    [Migration("20261206044131_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,22 +33,22 @@ namespace PowerGym.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CategoryName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar");
-
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryName")
+                    b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("Categories");
@@ -72,12 +73,12 @@ namespace PowerGym.DataAccess.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal>("Weight")
                         .HasPrecision(5, 2)
@@ -85,7 +86,10 @@ namespace PowerGym.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("HealthRecords");
+                    b.ToTable("HealthRecords", t =>
+                        {
+                            t.HasCheckConstraint("CK_HealthRecords_BloodType", "BloodType IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')");
+                        });
                 });
 
             modelBuilder.Entity("PowerGym.DataAccess.Entities.Member", b =>
@@ -119,13 +123,10 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -133,9 +134,11 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("varchar");
 
                     b.Property<string>("Photo")
-                        .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -145,7 +148,10 @@ namespace PowerGym.DataAccess.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", t =>
+                        {
+                            t.HasCheckConstraint("CK_Members_EgyptianPhone", "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
                 });
 
             modelBuilder.Entity("PowerGym.DataAccess.Entities.MemberSession", b =>
@@ -171,7 +177,7 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<DateTime?>("LastUpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("MemberId", "SessionId");
@@ -197,9 +203,6 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
@@ -211,13 +214,19 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.HasKey("Id");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.HasIndex("MemberId");
+                    b.HasKey("Id");
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("Memberships");
+                    b.HasIndex("MemberId", "EndDate");
+
+                    b.ToTable("Memberships", t =>
+                        {
+                            t.HasCheckConstraint("CK_Memberships_EndDate", "EndDate > StartDate");
+                        });
                 });
 
             modelBuilder.Entity("PowerGym.DataAccess.Entities.Plan", b =>
@@ -236,31 +245,33 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar");
 
                     b.Property<int>("DurationDays")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.ToTable("Plans", t =>
                         {
-                            t.HasCheckConstraint("PlanDurationCheck", "DurationDays BETWEEN 1 AND 365");
+                            t.HasCheckConstraint("CK_Plans_DurationDays", "DurationDays BETWEEN 1 AND 365");
                         });
                 });
 
@@ -286,12 +297,9 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar");
 
                     b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("LastUpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("StartDate")
@@ -300,17 +308,22 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<int>("TrainerId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("StartDate");
 
                     b.HasIndex("TrainerId");
 
                     b.ToTable("Sessions", t =>
                         {
-                            t.HasCheckConstraint("SessionCapacityCheck", "Capacity BETWEEN 1 AND 25");
+                            t.HasCheckConstraint("CK_Sessions_Capacity", "Capacity BETWEEN 1 AND 25");
 
-                            t.HasCheckConstraint("SessionEndDateCheck", "EndDate > StartDate");
+                            t.HasCheckConstraint("CK_Sessions_EndDate", "EndDate > StartDate");
                         });
                 });
 
@@ -345,13 +358,10 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -361,7 +371,10 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Specialty")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("varchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -371,7 +384,10 @@ namespace PowerGym.DataAccess.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers");
+                    b.ToTable("Trainers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Trainers_EgyptianPhone", "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
                 });
 
             modelBuilder.Entity("PowerGym.DataAccess.Entities.HealthRecord", b =>
@@ -398,14 +414,14 @@ namespace PowerGym.DataAccess.Migrations
 
                             b1.Property<string>("City")
                                 .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("City");
 
                             b1.Property<string>("Street")
                                 .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("Street");
 
                             b1.HasKey("MemberId");
@@ -490,14 +506,14 @@ namespace PowerGym.DataAccess.Migrations
 
                             b1.Property<string>("City")
                                 .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("City");
 
                             b1.Property<string>("Street")
                                 .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("Street");
 
                             b1.HasKey("TrainerId");

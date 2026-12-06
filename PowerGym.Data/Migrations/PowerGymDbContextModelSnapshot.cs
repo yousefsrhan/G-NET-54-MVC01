@@ -22,7 +22,7 @@ namespace PowerGym.DataAccess.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Category", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,28 +30,28 @@ namespace PowerGym.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CategoryName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar");
-
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryName")
+                    b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.HealthRecord", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.HealthRecord", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
@@ -70,12 +70,12 @@ namespace PowerGym.DataAccess.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal>("Weight")
                         .HasPrecision(5, 2)
@@ -83,10 +83,13 @@ namespace PowerGym.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("HealthRecords");
+                    b.ToTable("HealthRecords", t =>
+                        {
+                            t.HasCheckConstraint("CK_HealthRecords_BloodType", "BloodType IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')");
+                        });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Member", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Member", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -117,13 +120,10 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -131,9 +131,11 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("varchar");
 
                     b.Property<string>("Photo")
-                        .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("nvarchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -143,10 +145,13 @@ namespace PowerGym.DataAccess.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", t =>
+                        {
+                            t.HasCheckConstraint("CK_Members_EgyptianPhone", "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.MemberSession", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.MemberSession", b =>
                 {
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
@@ -169,7 +174,7 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
-                    b.Property<DateTime?>("LastUpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("MemberId", "SessionId");
@@ -179,7 +184,7 @@ namespace PowerGym.DataAccess.Migrations
                     b.ToTable("MemberSessions");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Membership", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Membership", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -195,9 +200,6 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
@@ -209,16 +211,22 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.HasKey("Id");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.HasIndex("MemberId");
+                    b.HasKey("Id");
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("Memberships");
+                    b.HasIndex("MemberId", "EndDate");
+
+                    b.ToTable("Memberships", t =>
+                        {
+                            t.HasCheckConstraint("CK_Memberships_EndDate", "EndDate > StartDate");
+                        });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Plan", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Plan", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -234,35 +242,37 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("nvarchar");
 
                     b.Property<int>("DurationDays")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.ToTable("Plans", t =>
                         {
-                            t.HasCheckConstraint("PlanDurationCheck", "DurationDays BETWEEN 1 AND 365");
+                            t.HasCheckConstraint("CK_Plans_DurationDays", "DurationDays BETWEEN 1 AND 365");
                         });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Session", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Session", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -284,12 +294,9 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar");
 
                     b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("LastUpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("StartDate")
@@ -298,21 +305,26 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<int>("TrainerId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("StartDate");
 
                     b.HasIndex("TrainerId");
 
                     b.ToTable("Sessions", t =>
                         {
-                            t.HasCheckConstraint("SessionCapacityCheck", "Capacity BETWEEN 1 AND 25");
+                            t.HasCheckConstraint("CK_Sessions_Capacity", "Capacity BETWEEN 1 AND 25");
 
-                            t.HasCheckConstraint("SessionEndDateCheck", "EndDate > StartDate");
+                            t.HasCheckConstraint("CK_Sessions_EndDate", "EndDate > StartDate");
                         });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Trainer", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Trainer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -343,13 +355,10 @@ namespace PowerGym.DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar");
+                        .HasColumnType("nvarchar");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -359,7 +368,10 @@ namespace PowerGym.DataAccess.Migrations
                     b.Property<string>("Specialty")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("varchar");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -369,23 +381,26 @@ namespace PowerGym.DataAccess.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers");
+                    b.ToTable("Trainers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Trainers_EgyptianPhone", "Phone LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.HealthRecord", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.HealthRecord", b =>
                 {
-                    b.HasOne("PowerGym.Presentation.Models.Member", "Member")
+                    b.HasOne("PowerGym.DataAccess.Entities.Member", "Member")
                         .WithOne("HealthRecord")
-                        .HasForeignKey("PowerGym.Presentation.Models.HealthRecord", "Id")
+                        .HasForeignKey("PowerGym.DataAccess.Entities.HealthRecord", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Member");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Member", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Member", b =>
                 {
-                    b.OwnsOne("PowerGym.Presentation.Models.Address", "Address", b1 =>
+                    b.OwnsOne("PowerGym.DataAccess.Entities.Address", "Address", b1 =>
                         {
                             b1.Property<int>("MemberId")
                                 .HasColumnType("int");
@@ -396,14 +411,14 @@ namespace PowerGym.DataAccess.Migrations
 
                             b1.Property<string>("City")
                                 .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("City");
 
                             b1.Property<string>("Street")
                                 .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("Street");
 
                             b1.HasKey("MemberId");
@@ -418,15 +433,15 @@ namespace PowerGym.DataAccess.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.MemberSession", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.MemberSession", b =>
                 {
-                    b.HasOne("PowerGym.Presentation.Models.Member", "Member")
+                    b.HasOne("PowerGym.DataAccess.Entities.Member", "Member")
                         .WithMany("MemberSessions")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PowerGym.Presentation.Models.Session", "Session")
+                    b.HasOne("PowerGym.DataAccess.Entities.Session", "Session")
                         .WithMany("MemberSessions")
                         .HasForeignKey("SessionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -437,15 +452,15 @@ namespace PowerGym.DataAccess.Migrations
                     b.Navigation("Session");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Membership", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Membership", b =>
                 {
-                    b.HasOne("PowerGym.Presentation.Models.Member", "Member")
+                    b.HasOne("PowerGym.DataAccess.Entities.Member", "Member")
                         .WithMany("Memberships")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PowerGym.Presentation.Models.Plan", "Plan")
+                    b.HasOne("PowerGym.DataAccess.Entities.Plan", "Plan")
                         .WithMany("Memberships")
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -456,15 +471,15 @@ namespace PowerGym.DataAccess.Migrations
                     b.Navigation("Plan");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Session", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Session", b =>
                 {
-                    b.HasOne("PowerGym.Presentation.Models.Category", "Category")
+                    b.HasOne("PowerGym.DataAccess.Entities.Category", "Category")
                         .WithMany("Sessions")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PowerGym.Presentation.Models.Trainer", "Trainer")
+                    b.HasOne("PowerGym.DataAccess.Entities.Trainer", "Trainer")
                         .WithMany("Sessions")
                         .HasForeignKey("TrainerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -475,9 +490,9 @@ namespace PowerGym.DataAccess.Migrations
                     b.Navigation("Trainer");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Trainer", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Trainer", b =>
                 {
-                    b.OwnsOne("PowerGym.Presentation.Models.Address", "Address", b1 =>
+                    b.OwnsOne("PowerGym.DataAccess.Entities.Address", "Address", b1 =>
                         {
                             b1.Property<int>("TrainerId")
                                 .HasColumnType("int");
@@ -488,14 +503,14 @@ namespace PowerGym.DataAccess.Migrations
 
                             b1.Property<string>("City")
                                 .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("City");
 
                             b1.Property<string>("Street")
                                 .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("varchar")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar")
                                 .HasColumnName("Street");
 
                             b1.HasKey("TrainerId");
@@ -510,12 +525,12 @@ namespace PowerGym.DataAccess.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Category", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Category", b =>
                 {
                     b.Navigation("Sessions");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Member", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Member", b =>
                 {
                     b.Navigation("HealthRecord")
                         .IsRequired();
@@ -525,17 +540,17 @@ namespace PowerGym.DataAccess.Migrations
                     b.Navigation("Memberships");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Plan", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Plan", b =>
                 {
                     b.Navigation("Memberships");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Session", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Session", b =>
                 {
                     b.Navigation("MemberSessions");
                 });
 
-            modelBuilder.Entity("PowerGym.Presentation.Models.Trainer", b =>
+            modelBuilder.Entity("PowerGym.DataAccess.Entities.Trainer", b =>
                 {
                     b.Navigation("Sessions");
                 });
