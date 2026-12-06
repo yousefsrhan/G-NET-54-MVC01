@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
-
-namespace PowerGym.DataAccess.Entities;
+﻿namespace PowerGym.DataAccess.Entities;
 
 public class Member
 {

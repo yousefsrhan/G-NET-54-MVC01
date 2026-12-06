@@ -1,11 +1,9 @@
-﻿using static System.Collections.Specialized.BitVector32;
-
-namespace PowerGym.DataAccess.Entities;
+﻿namespace PowerGym.DataAccess.Entities;
 
 public class Category
 {
     public int Id { get; set; }
-    public string CategoryName { get; set; } = null!;
+    public string Name { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
     public DateTime? LastUpdatedAt { get; set; }
 

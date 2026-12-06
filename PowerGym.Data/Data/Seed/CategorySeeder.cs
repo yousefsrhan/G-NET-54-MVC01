@@ -12,10 +12,10 @@ public static class CategorySeeder
 
         var categories = new List<Category>
         {
-            new() { CategoryName = "GeneralFitness" },
-            new() { CategoryName = "Yoga" },
-            new() { CategoryName = "Boxing" },
-            new() { CategoryName = "CrossFit" }
+            new() { Name = "GeneralFitness" },
+            new() { Name = "Yoga" },
+            new() { Name = "Boxing" },
+            new() { Name = "CrossFit" }
         };
 
         await context.Categories.AddRangeAsync(categories);

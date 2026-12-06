@@ -10,12 +10,12 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
     {
         builder.HasKey(c => c.Id);
 
-        builder.Property(c => c.CategoryName)
+        builder.Property(c => c.Name)
                .IsRequired()
                .HasColumnType("varchar")
                .HasMaxLength(50);
 
-        builder.HasIndex(c => c.CategoryName).IsUnique();
+        builder.HasIndex(c => c.Name).IsUnique();
 
         builder.Property(c => c.CreatedAt)
                .IsRequired()
