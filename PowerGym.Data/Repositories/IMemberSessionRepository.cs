@@ -9,7 +9,7 @@ namespace PowerGym.DataAccess.Repositories;
 public interface IMemberSessionRepository
 {
     Task<IEnumerable<MemberSession>> GetAll();
-    Task<MemberSession?> GetMemberSessionById(int memberId, int sessionId);
+    Task<MemberSession?> GetMemberSessionById(int id);
     void Add(MemberSession memberSession);
     void Update(MemberSession memberSession);
     void Delete(MemberSession memberSession);

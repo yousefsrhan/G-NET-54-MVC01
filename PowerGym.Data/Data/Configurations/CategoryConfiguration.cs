@@ -15,7 +15,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
                .HasColumnType("nvarchar")
                .HasMaxLength(20);
 
-        builder.HasIndex(c => c.Name).IsUnique();
+        builder.HasIndex(c => c.Name).IsUnique().HasFilter("[IsDeleted] = 0");
 
         builder.Property(c => c.CreatedAt)
                .IsRequired()

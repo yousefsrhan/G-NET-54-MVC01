@@ -19,7 +19,15 @@ public class TrainerRepository(PowerGymDbContext db) : ITrainerRepository
         => db.Trainers.Update(trainer);
 
     public void Delete(Trainer trainer)
-        => db.Trainers.Remove(trainer);
+    {
+        if (db.Sessions.Any(s => s.TrainerId == trainer.Id))
+        {
+            throw new InvalidOperationException(
+                "Cannot delete a trainer that still has sessions.");
+        }
+
+        db.Trainers.Remove(trainer);
+    }
 
     public async Task<int> SaveChanges()
         => await db.SaveChangesAsync();

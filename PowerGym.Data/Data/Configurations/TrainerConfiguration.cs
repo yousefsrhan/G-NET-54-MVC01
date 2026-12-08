@@ -25,8 +25,8 @@ public class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
                .HasColumnType("varchar")
                .HasMaxLength(11);
 
-        builder.HasIndex(t => t.Email).IsUnique();
-        builder.HasIndex(t => t.Phone).IsUnique();
+        builder.HasIndex(t => t.Email).IsUnique().HasFilter("[IsDeleted] = 0");
+        builder.HasIndex(t => t.Phone).IsUnique().HasFilter("[IsDeleted] = 0");
 
         builder.Property(t => t.Gender)
                .IsRequired()

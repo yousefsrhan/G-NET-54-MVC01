@@ -25,8 +25,8 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
                .HasColumnType("varchar")
                .HasMaxLength(11);
 
-        builder.HasIndex(m => m.Email).IsUnique();
-        builder.HasIndex(m => m.Phone).IsUnique();
+        builder.HasIndex(m => m.Email).IsUnique().HasFilter("[IsDeleted] = 0");
+        builder.HasIndex(m => m.Phone).IsUnique().HasFilter("[IsDeleted] = 0");
 
         builder.Property(m => m.Gender)
                .IsRequired()

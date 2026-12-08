@@ -19,7 +19,15 @@ public class SessionRepository(PowerGymDbContext db) : ISessionRepository
         => db.Sessions.Update(session);
 
     public void Delete(Session session)
-        => db.Sessions.Remove(session);
+    {
+        if (db.MemberSessions.Any(ms => ms.SessionId == session.Id))
+        {
+            throw new InvalidOperationException(
+                "Cannot delete a session that still has bookings.");
+        }
+
+        db.Sessions.Remove(session);
+    }
 
     public async Task<int> SaveChanges()
         => await db.SaveChangesAsync();

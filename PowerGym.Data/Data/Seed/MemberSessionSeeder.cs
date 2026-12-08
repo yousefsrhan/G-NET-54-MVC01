@@ -8,10 +8,10 @@ public static class MemberSessionSeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.MemberSessions.AnyAsync()) return;
+        if (await context.MemberSessions.IgnoreQueryFilters().AnyAsync()) return;
 
-        var members = await context.Members.OrderBy(m => m.Id).ToListAsync();
-        var sessions = await context.Sessions.OrderBy(s => s.Id).ToListAsync();
+        var members = await context.Members.IgnoreQueryFilters().OrderBy(m => m.Id).ToListAsync();
+        var sessions = await context.Sessions.IgnoreQueryFilters().OrderBy(s => s.Id).ToListAsync();
 
         var bookings = new List<MemberSession>
         {

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using PowerGym.DataAccess.Entities;
 
 namespace PowerGym.DataAccess.Data;
@@ -23,10 +24,25 @@ public class PowerGymDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PowerGymDbContext).Assembly);
+
+        // Soft delete: every entity deriving from BaseEntity is hidden once IsDeleted is set.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (!typeof(BaseEntity).IsAssignableFrom(entityType.ClrType)) continue;
+
+            var parameter = Expression.Parameter(entityType.ClrType, "e");
+            var body = Expression.Equal(
+                Expression.Property(parameter, nameof(BaseEntity.IsDeleted)),
+                Expression.Constant(false));
+
+            modelBuilder.Entity(entityType.ClrType)
+                        .HasQueryFilter(Expression.Lambda(body, parameter));
+        }
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        ApplySoftDelete();
         ApplyAuditInfo();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
@@ -35,8 +51,23 @@ public class PowerGymDbContext : DbContext
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default)
     {
+        ApplySoftDelete();
         ApplyAuditInfo();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void ApplySoftDelete()
+    {
+        var now = DateTime.Now;
+
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State != EntityState.Deleted) continue;
+
+            entry.State = EntityState.Modified;
+            entry.Entity.IsDeleted = true;
+            entry.Entity.DeletedAt = now;
+        }
     }
 
     private void ApplyAuditInfo()

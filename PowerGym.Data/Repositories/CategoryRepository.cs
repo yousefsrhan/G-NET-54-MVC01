@@ -20,7 +20,15 @@ public class CategoryRepository(PowerGymDbContext db) : ICategoryRepository
         => db.Categories.Update(category);
 
     public void Delete(Category category)
-        => db.Categories.Remove(category);
+    {
+        if (db.Sessions.Any(s => s.CategoryId == category.Id))
+        {
+            throw new InvalidOperationException(
+                "Cannot delete a category that still has sessions.");
+        }
+
+        db.Categories.Remove(category);
+    }
 
     public async Task<int> SaveChanges()
     => await db.SaveChangesAsync();

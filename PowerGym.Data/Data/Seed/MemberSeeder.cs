@@ -8,7 +8,7 @@ public static class MemberSeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.Members.AnyAsync()) return;
+        if (await context.Members.IgnoreQueryFilters().AnyAsync()) return;
 
         var members = new List<Member>
         {

@@ -19,7 +19,22 @@ public class MemberRepository(PowerGymDbContext db) : IMemberRepository
         => db.Members.Update(member);
 
     public void Delete(Member member)
-        => db.Members.Remove(member);
+    {
+        if (db.Memberships.Any(m => m.MemberId == member.Id))
+        {
+            throw new InvalidOperationException(
+                "Cannot delete a member that still has memberships.");
+        }
+
+        // HealthRecord shares the member's key (1:1), so hide it with the member.
+        var healthRecord = db.HealthRecords.FirstOrDefault(hr => hr.Id == member.Id);
+        if (healthRecord is not null)
+        {
+            db.HealthRecords.Remove(healthRecord);
+        }
+
+        db.Members.Remove(member);
+    }
 
     public async Task<int> SaveChanges()
         => await db.SaveChangesAsync();

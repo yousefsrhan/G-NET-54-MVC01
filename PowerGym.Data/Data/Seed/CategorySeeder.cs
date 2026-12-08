@@ -8,7 +8,7 @@ public static class CategorySeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.Categories.AnyAsync()) return;
+        if (await context.Categories.IgnoreQueryFilters().AnyAsync()) return;
 
         var categories = new List<Category>
         {

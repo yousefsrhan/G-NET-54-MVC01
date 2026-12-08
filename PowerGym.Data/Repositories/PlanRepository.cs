@@ -19,8 +19,16 @@ public class PlanRepository (PowerGymDbContext db) : IPlanRepository
     public void Update(Plan plan)
         => db.Plans.Update(plan);
 
-    public void Delete(Plan plan) 
-        => db.Plans.Remove(plan);
+    public void Delete(Plan plan)
+    {
+        if (db.Memberships.Any(m => m.PlanId == plan.Id))
+        {
+            throw new InvalidOperationException(
+                "Cannot delete a plan that still has memberships.");
+        }
+
+        db.Plans.Remove(plan);
+    }
 
     public async Task<int> SaveChanges()
     => await db.SaveChangesAsync();

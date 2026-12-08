@@ -9,9 +9,8 @@ public class MemberSessionRepository(PowerGymDbContext db) : IMemberSessionRepos
     public async Task<IEnumerable<MemberSession>> GetAll()
         => await db.MemberSessions.ToListAsync();
 
-    public async Task<MemberSession?> GetMemberSessionById(int memberId, int sessionId)
-        => await db.MemberSessions.FirstOrDefaultAsync(
-            ms => ms.MemberId == memberId && ms.SessionId == sessionId);
+    public async Task<MemberSession?> GetMemberSessionById(int id)
+        => await db.MemberSessions.FirstOrDefaultAsync(ms => ms.Id == id);
 
     public void Add(MemberSession memberSession)
         => db.MemberSessions.Add(memberSession);

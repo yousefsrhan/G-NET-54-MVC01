@@ -8,8 +8,8 @@ public class MemberSessionConfiguration : IEntityTypeConfiguration<MemberSession
 {
     public void Configure(EntityTypeBuilder<MemberSession> builder)
     {
-        // Composite PK prevents the same member from booking the same session twice
-        builder.HasKey(ms => new { ms.MemberId, ms.SessionId });
+        // Surrogate PK allows the same member to re-book a session after a soft delete.
+        builder.HasKey(ms => ms.Id);
 
         builder.Property(ms => ms.BookingDate)
                .IsRequired()
@@ -24,6 +24,11 @@ public class MemberSessionConfiguration : IEntityTypeConfiguration<MemberSession
                .HasDefaultValueSql("GETDATE()");
 
         builder.Property(ms => ms.UpdatedAt);
+
+        // A member may only have one live booking per session.
+        builder.HasIndex(ms => new { ms.MemberId, ms.SessionId })
+               .IsUnique()
+               .HasFilter("[IsDeleted] = 0");
 
         builder.HasIndex(ms => ms.SessionId);
 

@@ -8,7 +8,7 @@ public static class TrainerSeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.Trainers.AnyAsync()) return;
+        if (await context.Trainers.IgnoreQueryFilters().AnyAsync()) return;
 
         var trainers = new List<Trainer>
         {

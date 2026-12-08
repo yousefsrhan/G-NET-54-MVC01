@@ -8,7 +8,7 @@ public static class PlanSeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.Plans.AnyAsync()) return;
+        if (await context.Plans.IgnoreQueryFilters().AnyAsync()) return;
 
         var plans = new List<Plan>
         {

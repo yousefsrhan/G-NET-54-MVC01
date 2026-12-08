@@ -8,12 +8,12 @@ public static class MembershipSeeder
 {
     public static async Task SeedAsync(PowerGymDbContext context)
     {
-        if (await context.Memberships.AnyAsync()) return;
+        if (await context.Memberships.IgnoreQueryFilters().AnyAsync()) return;
 
-        var members = await context.Members.OrderBy(m => m.Id).ToListAsync();
-        var basicPlan = await context.Plans.FirstAsync(p => p.Name == "Basic");
-        var premiumPlan = await context.Plans.FirstAsync(p => p.Name == "Premium");
-        var annualPlan = await context.Plans.FirstAsync(p => p.Name == "Annual VIP");
+        var members = await context.Members.IgnoreQueryFilters().OrderBy(m => m.Id).ToListAsync();
+        var basicPlan = await context.Plans.IgnoreQueryFilters().FirstAsync(p => p.Name == "Basic");
+        var premiumPlan = await context.Plans.IgnoreQueryFilters().FirstAsync(p => p.Name == "Premium");
+        var annualPlan = await context.Plans.IgnoreQueryFilters().FirstAsync(p => p.Name == "Annual VIP");
 
         var now = DateTime.Now;
 
