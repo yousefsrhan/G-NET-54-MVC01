@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using PowerGym.Business.Services.Members;
+using PowerGym.Business.Services.Plans;
+using PowerGym.Business.Services.Trainers;
 using PowerGym.DataAccess.Data;
 using PowerGym.DataAccess.Data.Seed;
 using PowerGym.DataAccess.Repositories;
@@ -16,6 +19,11 @@ builder.Services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 builder.Services.AddScoped<IMemberSessionRepository, MemberSessionRepository>();
+
+// Business services
+builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<ITrainerService, TrainerService>();
 
     // Add services to the container.
     builder.Services.AddControllersWithViews();

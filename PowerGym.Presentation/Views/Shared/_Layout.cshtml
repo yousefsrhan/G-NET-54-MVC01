@@ -52,10 +52,10 @@
                             <a class="@NavClass("Home")" aria-current="@NavCurrent("Home")" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Members</a>
+                            <a class="@NavClass("Member")" aria-current="@NavCurrent("Member")" asp-controller="Member" asp-action="Index">Members</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Trainers</a>
+                            <a class="@NavClass("Trainer")" aria-current="@NavCurrent("Trainer")" asp-controller="Trainer" asp-action="Index">Trainers</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#">Sessions</a>
