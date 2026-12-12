@@ -7,9 +7,9 @@ using PowerGym.DataAccess.Repositories;
 
 namespace PowerGym.Business.Services.Trainers;
 
-public class TrainerService(ITrainerRepository repo) : ITrainerService
+public class TrainerService(IGenericRepository<Trainer> repo) : ITrainerService
 {
-    private readonly ITrainerRepository _repo = repo;
+    private readonly IGenericRepository<Trainer> _repo = repo;
 
     public async Task<IEnumerable<TrainerIndexViewModel>> GetAllAsync()
     {

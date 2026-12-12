@@ -5,9 +5,9 @@ using PowerGym.DataAccess.Repositories;
 
 namespace PowerGym.Business.Services.Plans;
 
-public class PlanService(IPlanRepository repo) : IPlanService
+public class PlanService(IGenericRepository<Plan> repo) : IPlanService
 {
-    private readonly IPlanRepository _repo = repo;
+    private readonly IGenericRepository<Plan> _repo = repo;
 
     public async Task<IEnumerable<PlanIndexViewModel>> GetAllAsync()
     {

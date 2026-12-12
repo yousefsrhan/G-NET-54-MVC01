@@ -4,7 +4,7 @@ using PowerGym.DataAccess.Entities;
 namespace PowerGym.DataAccess.Repositories;
 
 public class TrainerRepository(PowerGymDbContext db)
-    : GenericRepository<Trainer>(db), ITrainerRepository
+    : GenericRepository<Trainer>(db)
 {
     public override void Delete(Trainer trainer)
     {

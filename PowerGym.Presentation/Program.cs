@@ -4,6 +4,7 @@ using PowerGym.Business.Services.Plans;
 using PowerGym.Business.Services.Trainers;
 using PowerGym.DataAccess.Data;
 using PowerGym.DataAccess.Data.Seed;
+using PowerGym.DataAccess.Entities;
 using PowerGym.DataAccess.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,14 +12,10 @@ builder.Services.AddDbContext<PowerGymDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 // Repositories
-builder.Services.AddScoped<IPlanRepository, PlanRepository>();
-builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+builder.Services.AddScoped<IGenericRepository<Plan>, PlanRepository>();
+builder.Services.AddScoped<IGenericRepository<Trainer>, TrainerRepository>();
+builder.Services.AddScoped<IGenericRepository<Member>, MemberRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-builder.Services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
-builder.Services.AddScoped<ISessionRepository, SessionRepository>();
-builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
-builder.Services.AddScoped<IMemberSessionRepository, MemberSessionRepository>();
 
 // Business services
 builder.Services.AddScoped<IMemberService, MemberService>();

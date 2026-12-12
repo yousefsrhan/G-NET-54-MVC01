@@ -4,7 +4,7 @@ using PowerGym.DataAccess.Entities;
 namespace PowerGym.DataAccess.Repositories;
 
 public class PlanRepository(PowerGymDbContext db)
-    : GenericRepository<Plan>(db), IPlanRepository
+    : GenericRepository<Plan>(db)
 {
     public override void Delete(Plan plan)
     {
