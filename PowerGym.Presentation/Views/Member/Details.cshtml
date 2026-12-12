@@ -1,0 +1,147 @@
+@using PowerGym.Business.ViewModels.Members
+@model MemberDetailsViewModel
+@{
+    ViewData["Title"] = $"{Model.Name} Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string PhotoUrl() =>
+        string.IsNullOrWhiteSpace(Model.Photo)
+            ? Model.Gender.Equals("Male", StringComparison.OrdinalIgnoreCase)
+                ? "~/images/MaleProfileDefault.jpg"
+                : "~/images/FemaleProfileDefault.jpg"
+            : $"~/images/{Model.Photo}";
+
+    bool HasMembership() => Model.MembershipStartDate.HasValue || Model.MembershipEndDate.HasValue;
+}
+
+<section class="page-hero page-hero--compact mb-4">
+    <div class="page-hero__content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Members</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <span class="section-eyebrow">Member profile</span>
+        <h1 class="page-hero__title">@Model.Name</h1>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+            <img src="@Url.Content(PhotoUrl())" alt="@Model.Name" class="rounded-circle border" width="48" height="48" />
+            <span class="status-pill @(Model.Gender.Equals("Male", StringComparison.OrdinalIgnoreCase) ? "status-pill--active" : "status-pill--inactive")">
+                <span class="status-dot"></span>@Model.Gender
+            </span>
+        </div>
+    </div>
+    <div class="page-hero__media" aria-hidden="true"></div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card surface-card h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Member details</h2>
+                <p class="text-muted small mb-4">Personal information and current membership.</p>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-person"></i></div>
+                    <div>
+                        <p class="detail-row__label">Full name</p>
+                        <p class="detail-row__value fw-normal">@Model.Name</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-envelope"></i></div>
+                    <div>
+                        <p class="detail-row__label">Email</p>
+                        <p class="detail-row__value fw-normal">@Model.Email</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-telephone"></i></div>
+                    <div>
+                        <p class="detail-row__label">Phone</p>
+                        <p class="detail-row__value fw-normal">@Model.Phone</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-calendar"></i></div>
+                    <div>
+                        <p class="detail-row__label">Date of birth</p>
+                        <p class="detail-row__value fw-normal">@Model.DateOfBirth.ToString("dd MMM yyyy")</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-geo-alt"></i></div>
+                    <div>
+                        <p class="detail-row__label">Address</p>
+                        <p class="detail-row__value fw-normal">@Model.Address</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-award"></i></div>
+                    <div>
+                        <p class="detail-row__label">Plan</p>
+                        <p class="detail-row__value fw-normal">@(string.IsNullOrWhiteSpace(Model.PlanName) ? "No plan assigned" : Model.PlanName)</p>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row__icon"><i class="bi bi-clock"></i></div>
+                    <div>
+                        <p class="detail-row__label">Membership</p>
+                        <div>
+                            @if (!HasMembership())
+                            {
+                                <span class="text-muted">No active membership</span>
+                            }
+                            else
+                            {
+                                <p class="detail-row__value fw-normal mb-1">
+                                    @(Model.MembershipStartDate?.ToString("dd MMM yyyy") ?? "-") –
+                                    @(Model.MembershipEndDate?.ToString("dd MMM yyyy") ?? "ongoing")
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card surface-card">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Member actions</h2>
+                <p class="text-muted small mb-4">Update the member, view the health record, or return to the directory.</p>
+
+                <div class="d-flex flex-column gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-volt w-100">
+                        <i class="bi bi-pencil"></i> Edit member
+                    </a>
+
+                    <a asp-action="HealthRecord" asp-route-id="@Model.Id" class="btn btn-volt w-100">
+                        <i class="bi bi-heart-pulse"></i> Health record
+                    </a>
+
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="w-100"
+                          onsubmit="return confirm('Delete this member?');">
+                        <button type="submit" class="btn btn-ghost-danger w-100">
+                            <i class="bi bi-trash"></i> Delete member
+                        </button>
+                    </form>
+
+                    <a asp-action="Index" class="btn btn-ghost w-100">
+                        <i class="bi bi-arrow-left"></i> Back to members
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

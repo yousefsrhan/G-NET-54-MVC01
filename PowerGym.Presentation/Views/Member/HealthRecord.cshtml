@@ -1,0 +1,84 @@
+@using PowerGym.Business.ViewModels.Members
+@model HealthRecordDetailsViewModel
+@{
+    ViewData["Title"] = $"{Model.MemberName} — Health Record";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="page-hero page-hero--compact mb-4">
+    <div class="page-hero__content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Members</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.MemberId">@Model.MemberName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Health record</li>
+            </ol>
+        </nav>
+
+        <span class="section-eyebrow">Health record</span>
+        <h1 class="page-hero__title">@Model.MemberName</h1>
+    </div>
+    <div class="page-hero__media" aria-hidden="true"></div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card surface-card">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Health data</h2>
+                <p class="text-muted small mb-4">Read-only measurements recorded for the member.</p>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-ruler"></i></div>
+                    <div>
+                        <p class="detail-row__label">Height</p>
+                        <p class="detail-row__value fw-normal">@Model.Height cm</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-scale"></i></div>
+                    <div>
+                        <p class="detail-row__label">Weight</p>
+                        <p class="detail-row__value fw-normal">@Model.Weight kg</p>
+                    </div>
+                </div>
+
+                <div class="detail-row mb-3">
+                    <div class="detail-row__icon"><i class="bi bi-drop"></i></div>
+                    <div>
+                        <p class="detail-row__label">Blood type</p>
+                        <p class="detail-row__value fw-normal">@Model.BloodType</p>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-row__icon"><i class="bi bi-chat-text"></i></div>
+                    <div>
+                        <p class="detail-row__label">Note</p>
+                        <p class="detail-row__value fw-normal">@(string.IsNullOrWhiteSpace(Model.Note) ? "No notes recorded." : Model.Note)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card surface-card">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2">Actions</h2>
+                <p class="text-muted small mb-4">Return to the member's profile.</p>
+
+                <div class="d-flex flex-column gap-2">
+                    <a asp-action="Details" asp-route-id="@Model.MemberId" class="btn btn-volt w-100">
+                        <i class="bi bi-arrow-left"></i> Back to member details
+                    </a>
+                    <a asp-action="Index" class="btn btn-ghost w-100">
+                        <i class="bi bi-people"></i> Back to members
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
