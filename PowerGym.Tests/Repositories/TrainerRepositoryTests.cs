@@ -104,6 +104,48 @@ public class TrainerRepositoryTests
     }
 
     [Fact]
+    public async Task Delete_DoesNotRemoveOwnedAddress()
+    {
+        // Arrange
+        var context = InMemoryDbFactory.Create();
+        var repo = new TrainerRepository(context);
+        var trainer = new Trainer
+        {
+            Name = "Mona",
+            Email = "mona@test.com",
+            Phone = "01133333333",
+            DateOfBirth = new DateOnly(1991, 7, 7),
+            Gender = "Female",
+            HireDate = DateTime.Now,
+            Address = new Address { BuildingNumber = 8, Street = "8th St", City = "Suez" },
+            Specialty = Specialty.Boxing
+        };
+        context.Trainers.Add(trainer);
+        await context.SaveChangesAsync();
+
+        var trainerId = trainer.Id;
+        context.ChangeTracker.Clear();
+
+        var trainerToDelete = await repo.GetById(trainerId);
+        Assert.NotNull(trainerToDelete);
+
+        // Act
+        repo.Delete(trainerToDelete);
+        await repo.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        // Assert the address values survived the soft delete
+        var deleted = await context.Trainers
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(t => t.Id == trainerId);
+        Assert.NotNull(deleted);
+        Assert.True(deleted.IsDeleted);
+        Assert.Equal(8, deleted.Address.BuildingNumber);
+        Assert.Equal("8th St", deleted.Address.Street);
+        Assert.Equal("Suez", deleted.Address.City);
+    }
+
+    [Fact]
     public async Task GetById_InheritedFromGenericRepository()
     {
         // Arrange

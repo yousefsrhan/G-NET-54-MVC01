@@ -68,6 +68,17 @@ public class PowerGymDbContext : DbContext
             entry.Entity.IsDeleted = true;
             entry.Entity.DeletedAt = now;
         }
+
+        // Owned types share the owner's table. Removing the owner leaves the owned entry in the
+        // Deleted state, and EF then nulls those columns on the shared row, which violates their
+        // required constraint. A soft delete must leave the owned values untouched.
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.Metadata.IsOwned() && entry.State == EntityState.Deleted)
+            {
+                entry.State = EntityState.Unchanged;
+            }
+        }
     }
 
     private void ApplyAuditInfo()

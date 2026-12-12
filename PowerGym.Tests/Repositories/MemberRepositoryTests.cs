@@ -99,6 +99,48 @@ public class MemberRepositoryTests
     }
 
     [Fact]
+    public async Task Delete_DoesNotRemoveOwnedAddress()
+    {
+        // Arrange
+        var context = InMemoryDbFactory.Create();
+        var repo = new MemberRepository(context);
+        var member = new Member
+        {
+            Name = "Hana",
+            Email = "hana@test.com",
+            Phone = "01222222222",
+            DateOfBirth = new DateOnly(1992, 6, 6),
+            Gender = "Female",
+            JoinDate = DateTime.Now,
+            Address = new Address { BuildingNumber = 6, Street = "6th St", City = "Tanta" },
+            HealthRecord = new HealthRecord { Height = 160, Weight = 55, BloodType = "AB+", Notes = null }
+        };
+        context.Members.Add(member);
+        await context.SaveChangesAsync();
+
+        var memberId = member.Id;
+        context.ChangeTracker.Clear();
+
+        var memberToDelete = await repo.GetById(memberId);
+        Assert.NotNull(memberToDelete);
+
+        // Act
+        repo.Delete(memberToDelete);
+        await repo.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        // Assert the address values survived the soft delete
+        var deleted = await context.Members
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(m => m.Id == memberId);
+        Assert.NotNull(deleted);
+        Assert.True(deleted.IsDeleted);
+        Assert.Equal(6, deleted.Address.BuildingNumber);
+        Assert.Equal("6th St", deleted.Address.Street);
+        Assert.Equal("Tanta", deleted.Address.City);
+    }
+
+    [Fact]
     public async Task Delete_ThrowsWhenMembershipsExist()
     {
         // Arrange
