@@ -1,10 +1,10 @@
-@using PowerGym.DataAccess.Entities;
-@model IEnumerable<Plan>
+@using PowerGym.Business.ViewModels.Plans;
+@model IEnumerable<PlanIndexViewModel>
 @{
     ViewData["Title"] = "Plans";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
-    var plans = Model?.ToList() ?? new List<Plan>();
+    var plans = Model?.ToList() ?? new List<PlanIndexViewModel>();
     var totalCount = plans.Count;
     var activeCount = plans.Count(p => p.IsActive);
     var inactiveCount = totalCount - activeCount;
