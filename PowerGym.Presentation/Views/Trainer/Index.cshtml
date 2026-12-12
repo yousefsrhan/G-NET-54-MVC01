@@ -1,0 +1,114 @@
+@using PowerGym.Business.ViewModels.Trainers
+@model IEnumerable<TrainerIndexViewModel>
+@{
+    ViewData["Title"] = "Trainers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var trainers = Model?.ToList() ?? new List<TrainerIndexViewModel>();
+}
+
+<section class="page-hero mb-4">
+    <div class="page-hero__content">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Trainers</li>
+            </ol>
+        </nav>
+
+        <span class="section-eyebrow">Gym trainers</span>
+        <h1 class="page-hero__title">Trainers directory</h1>
+        <p class="page-hero__lead">Manage and view all gym trainers in one place.</p>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Create" class="btn btn-volt">
+                <i class="bi bi-person-plus"></i> Add trainer
+            </a>
+            <span class="hero-badge">
+                <i class="bi bi-person-badge"></i>
+                @trainers.Count @(trainers.Count == 1 ? "trainer" : "trainers")
+            </span>
+        </div>
+    </div>
+    <div class="page-hero__media" aria-hidden="true"></div>
+</section>
+
+@if (trainers.Count > 0)
+{
+    <div class="row g-4">
+        @foreach (var t in trainers)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card surface-card h-100">
+                    <div class="card-body d-flex flex-column p-4 pt-3">
+                        <h2 class="trainer-card__name mb-1">@t.Name</h2>
+                        <span class="status-pill status-pill--active">
+                            <span class="status-dot"></span>@t.Specialty
+                        </span>
+
+                        <div class="detail-row mb-2 mt-3">
+                            <div class="detail-row__icon"><i class="bi bi-envelope"></i></div>
+                            <div>
+                                <p class="detail-row__label">Email</p>
+                                <p class="detail-row__value fw-normal">@t.Email</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-row mb-2">
+                            <div class="detail-row__icon"><i class="bi bi-telephone"></i></div>
+                            <div>
+                                <p class="detail-row__label">Phone</p>
+                                <p class="detail-row__value fw-normal">@t.Phone</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-row mb-2">
+                            <div class="detail-row__icon"><i class="bi bi-person"></i></div>
+                            <div>
+                                <p class="detail-row__label">Gender</p>
+                                <p class="detail-row__value fw-normal">@t.Gender</p>
+                            </div>
+                        </div>
+
+                        <div class="detail-row mb-2">
+                            <div class="detail-row__icon"><i class="bi bi-calendar"></i></div>
+                            <div>
+                                <p class="detail-row__label">Hire date</p>
+                                <p class="detail-row__value fw-normal">@t.HireDate.ToString("dd MMM yyyy")</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto">
+                            <div class="d-grid gap-2">
+                                <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-volt w-100">
+                                    <i class="bi bi-eye"></i> View details
+                                </a>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-ghost flex-fill">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@t.Id" method="post"
+                                          class="flex-fill"
+                                          onsubmit="return confirm('Delete this trainer?');">
+                                        <button type="submit" class="btn btn-ghost-danger w-100">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-state__icon"><i class="bi bi-person-badge"></i></div>
+        <h3>No trainers available</h3>
+        <p>Trainers will appear here once they are added to the gym.</p>
+        <a asp-action="Create" class="btn btn-volt">Add your first trainer</a>
+    </div>
+}
